@@ -16,10 +16,7 @@
     spice
     spice-gtk
     spice-protocol
-    win-virtio
-    win-spice
     adwaita-icon-theme
-    virtualboxKvm
   ];
 
   # Manage the virtualisation services
@@ -30,8 +27,8 @@
         package = pkgs.qemu_kvm;
         runAsRoot = true;
         swtpm.enable = true;
-        ovmf.enable = true;
-        ovmf.packages = [pkgs.OVMFFull.fd];
+#        ovmf.enable = true;
+#        ovmf.packages = [pkgs.OVMFFull.fd];
       };
     };
     spiceUSBRedirection.enable = true;

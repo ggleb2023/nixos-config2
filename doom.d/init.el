@@ -1,19 +1,20 @@
 ;;; init.el -*- lexical-binding: t; -*-
 
 (doom! :completion
+       (company +childframe)
        vertico
-
+       
        :ui
+       (smooth-scroll +interpolate)
        doom
-       dashboard
-       modeline
+       (modeline +light)
        nav-flash
        ophints
        (popup +defaults)
        window-select
 
        :editor
-       ;;evil
+       word-wrap
 
        :emacs
        undo
@@ -23,15 +24,20 @@
        vterm
 
        :os
-       (:if (featurep :system 'macos) macos)
        (tty +osc)
 
        :lang
        emacs-lisp
-       (nix +lsp)
-
+       (rust +lsp +tree-sitter)
+       (nix +lsp +tree-sitter)
+       (cc +lsp +tree-sitter)
+       (org +dragndrop +gnuplot +roam +journal +pandoc)
+       (javascript +lsp +tree-sitter)
+       (web +lsp +tree-sitter)
+       
        :tools
        (lsp +eglot)
-
+       tree-sitter
+              
        :config
        (default +bindings +smartparens))

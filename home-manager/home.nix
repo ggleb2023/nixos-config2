@@ -67,20 +67,28 @@
       # name = "Breeze-Dark";
     };
   };
-
-xdg.configFile."emacs".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos-config2/emacs";
+  home.file.".local/share/nix-doom/config-local.el".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos-config2/doom.d/config-local.el";
 
   programs = {
 
+    codex = {
+      enable = true;
+    };
+    
     doom-emacs = {
       enable = true;
-  doomLocalDir = config.home.homeDirectory + "/.local/share/nix-doom";
+      doomLocalDir = config.home.homeDirectory + "/.local/share/nix-doom";
+      emacs = pkgs.emacs-pgtk;
     };
 
     fish = {
       enable = true;
       interactiveShellInit = ''
         set fish_greeting # Disable greeting
+      '';
+      shellInit = ''
+        ${pkgs.direnv}/bin/direnv hook fish | source
       '';
       plugins = [
         # Manually packaging and enable a plugin
@@ -98,21 +106,21 @@ xdg.configFile."emacs".source = config.lib.file.mkOutOfStoreSymlink "${config.ho
 
     home-manager.enable = true;
 
-alacritty = {
-  enable = true;
-  theme = "solarized_light";
-  settings = {
-    window.opacity = 1.0;
-    font.size = 16.0;
-    window.decorations = "None";
-    font ={
-         normal = { family = "Iosevka"; style = "Regular";};
-         bold = { family = "Iosevka"; style = "Bold";};
-         italic = { family = "Iosevka"; style = "Light Oblique";};
-         bold_italic = { family = "Iosevka"; style = "Bold Oblique";};
-};
-};
-};
+    alacritty = {
+      enable = true;
+      theme = "xterm";
+      settings = {
+        window.opacity = 1.0;
+        font.size = 16.0;
+        window.decorations = "None";
+        font = {
+          normal = {
+            family = "Iosevka Nerd Font Mono";
+            style = "Regular";
+          };
+        };
+      };
+    };
 
     git = {
       enable = true;

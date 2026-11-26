@@ -7,10 +7,11 @@ in
 home-manager.backupFileExtension = "backup";
 
   imports = [
-    # Include the results of the hardware scan.
+        # Include the results of the hardware scan.
     ./hardware-configuration.nix
     inputs.sops-nix.nixosModules.sops
-    #./modules/vm.nix
+    ./modules/vm.nix
+    ./modules/sway.nix
     ./modules/nvf.nix
     inputs.disko.nixosModules.disko
     ./disko.nix              
@@ -61,7 +62,7 @@ home-manager.backupFileExtension = "backup";
      substituters = lib.mkForce [ "http://localhost:8080" ];
     trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-    #  "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
       "winapps.cachix.org-1:HI82jWrXZsQRar/PChgIx1unmuEsiQMQq+zt05CD36g="
     ];
 
@@ -168,14 +169,14 @@ home-manager.backupFileExtension = "backup";
   systemd.services.lactd.wantedBy = [ "multi-user.target" ];
   hardware.graphics.enable32Bit = true; # For 32 bit applications
   hardware.graphics.enable = true;
-  # hardware.graphics.extraPackages = with pkgs; [
-  #   amdvlk
-  # ];
+  hardware.graphics.extraPackages = with pkgs; [
+    mesa.drivers
+  ];
   # # For 32 bit applications
   # hardware.graphics.extraPackages32 = with pkgs; [
   #   driversi686Linux.amdvlk
   # ];
-  hardware.opengl.enable = true;
+  # hardware.opengl.enable = true;
   hardware.enableAllFirmware = true;
   services.flatpak.enable = true;
 
@@ -205,21 +206,16 @@ home-manager.backupFileExtension = "backup";
   #    totem # video player
   #  ];
   #
-  services.gnome.games.enable = false;
-  environment.gnome.excludePackages = with pkgs; [
-    gnome-tour
-    gnome-user-docs
-  ];
-
+  
   services = {
-    desktopManager.gnome.enable = true;
+    desktopManager.gnome.enable = false;
     displayManager = {
-      gdm.enable = true;
+      gdm.enable =  false;
     };
-    desktopManager.gnome.extraGSettingsOverrides = ''
-      [org.gnome.mutter]
-      experimental-features=['scale-monitor-framebuffer', 'xwayland-native-scaling']
-    '';
+#    desktopManager.gnome.extraGSettingsOverrides = ''
+#      [org.gnome.mutter]
+#      experimental-features=['scale-monitor-framebuffer', 'xwayland-native-scaling']
+#    '';
 
     udev.packages = [
       pkgs.gnome-settings-daemon
@@ -270,11 +266,6 @@ home-manager.backupFileExtension = "backup";
 
     # openssh.enable = true;
 
-    # i2pd = {
-    #   enable = true;
-    #   websocket.enable = true;
-    # };
-
     # sunshine = {
     #   enable = true;
     #   autoStart = true;
@@ -301,6 +292,16 @@ home-manager.backupFileExtension = "backup";
   #   "--dpi-desync-autottl=2"
   # ];
   #
+
+    services.lorri.enable = true;
+
+    programs.direnv = {
+      enable = true;
+      nix-direnv.enable = true;
+      enableBashIntegration = true;
+      enableFishIntegration = true;
+    };
+
   programs = {
 
     throne = {
@@ -309,11 +310,7 @@ home-manager.backupFileExtension = "backup";
     };
 
     fish.enable = true;
-
-    direnv = {
-      enable = true;
-    };
-
+        
     # amnezia-vpn.enable = true;
 
     #niri.enable = false;
@@ -345,14 +342,24 @@ home-manager.backupFileExtension = "backup";
     # enable = true;
     # enableSSHSupport = true;
     # };
+
+
   };
   fonts.packages = with pkgs; [
     font-awesome
-    iosevka
+    nerd-fonts.iosevka
   ];
   environment.systemPackages =
     with pkgs;
     [
+      vscode-langservers-extracted
+      krita
+      glslang
+      clang-tools
+      typescript-language-server
+      gnuplot
+      texlive.combined.scheme-medium
+      nil
       distrobox
       blender
       inputs.winapps.packages."${pkgs.system}".winapps
@@ -360,6 +367,7 @@ home-manager.backupFileExtension = "backup";
       gnome-solanum
       helium
       lact
+      gnomeExtensions.color-picker
       gnomeExtensions.appindicator
       gnomeExtensions.just-perfection
       gnomeExtensions.blur-my-shell
@@ -401,13 +409,8 @@ home-manager.backupFileExtension = "backup";
       #(vscode-with-extensions.override {
       #  vscode = vscodium;
       #})
-    ]
-    ++ [ inputs.nixpkgs-stable.legacyPackages.${pkgs.system}.krita ];
-
-services.emacs = {
-  enable = true;
-  defaultEditor = true;
-};  
+    ];
+    #++ [ inputs.nixpkgs-stable.legacyPackages.${pkgs.system}.krita ];
 
   hardware = {
     bluetooth = {
