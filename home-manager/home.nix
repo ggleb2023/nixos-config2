@@ -49,22 +49,38 @@
   # Add stuff for your user as you see fit:
   # programs.neovim.enable = true;
   home.packages = [
-    (pkgs.writeShellScriptBin "nv" ''
-      exec nix run ~/flakes/nixos-config2 "$@"
-    '')
+    pkgs.nerd-fonts.iosevka
   ];
 
   home.file.".icons/default".source = "${pkgs.vanilla-dmz}/share/icons/Vanilla-DMZ";
+  home.file.".config/sway/config".source = config.lib.file.mkOutOfStoreSymlink
+    "${config.home.homeDirectory}/nixos-config2/nixos/modules/sway/config";
+  home.file.".config/waybar/config".source = config.lib.file.mkOutOfStoreSymlink
+    "${config.home.homeDirectory}/nixos-config2/nixos/modules/sway/waybar/config";
+  home.file.".config/waybar/style.css".source = config.lib.file.mkOutOfStoreSymlink
+    "${config.home.homeDirectory}/nixos-config2/nixos/modules/sway/waybar/style.css";
+  home.file.".config/mako/config".source = config.lib.file.mkOutOfStoreSymlink
+    "${config.home.homeDirectory}/nixos-config2/nixos/modules/sway/mako/config";
 
   # GTK theming settings
   gtk = {
     enable = true;
+    theme = {
+      name = "Adwaita-dark";
+      package = pkgs.gnome-themes-extra;
+    };
+    font = {
+      name = "Iosevka Nerd Font 10";
+      package = pkgs.nerd-fonts.iosevka;
+    };
+    gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
+    gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
     #Icon Theme
     iconTheme = {
       package = pkgs.adwaita-icon-theme;
       name = "Adwaita";
-      # package = pkgs.kdePackages.breeze-icons;
-      # name = "Breeze-Dark";
+      #package = pkgs.kdePackages.breeze-icons;
+      #name = "Breeze-Dark";
     };
   };
   home.file.".local/share/nix-doom/config-local.el".source =
@@ -106,12 +122,19 @@
 
     home-manager.enable = true;
 
+    discord = {
+      enable = true;
+      settings = {
+        SKIP_HOST_UPDATE = true;
+      };
+    };
+
     alacritty = {
       enable = true;
       theme = "xterm";
       settings = {
         window.opacity = 1.0;
-        font.size = 16.0;
+        font.size = 18.0;
         window.decorations = "None";
         font = {
           normal = {

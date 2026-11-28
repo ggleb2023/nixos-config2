@@ -1,0 +1,29 @@
+* {
+  font-family: "Iosevka Nerd Font Mono", "Iosevka Nerd Font", monospace;
+  font-size: 22px;
+    min-height: 0;
+}
+
+window#waybar {
+  background: black;
+  color: white;
+}
+
+#workspaces button{
+    padding: 0 5px;
+}
+
+#clock, #window, #network, #bluetooth, #backlight,
+#pulseaudio, #power-profiles-daemon, #battery, #tray,
+#custom-notification-history, #custom-idle-toggle {
+  padding: 0 10px;
+}
+
+#network, #bluetooth, #backlight, #pulseaudio, #power-profiles-daemon,
+#battery, #language, #custom-notification-history { font-size: 22px; }
+
+#workspaces button.focused { background: white; color: black; }
+#workspaces button:hover { background: black; }
+#network.disconnected, #pulseaudio.muted, #battery.critical { color: #bf616a; }
+#battery.charging { color: #a3be8c; }
+#custom-idle-toggle.inhibited { color: #ebcb8b; }

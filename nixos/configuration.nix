@@ -11,7 +11,6 @@ home-manager.backupFileExtension = "backup";
     ./hardware-configuration.nix
     inputs.sops-nix.nixosModules.sops
     ./modules/vm.nix
-    ./modules/sway.nix
     ./modules/nvf.nix
     inputs.disko.nixosModules.disko
     ./disko.nix              
@@ -208,9 +207,9 @@ home-manager.backupFileExtension = "backup";
   #
   
   services = {
-    desktopManager.gnome.enable = false;
+    desktopManager.gnome.enable = true;
     displayManager = {
-      gdm.enable =  false;
+      gdm.enable = true;
     };
 #    desktopManager.gnome.extraGSettingsOverrides = ''
 #      [org.gnome.mutter]
@@ -352,6 +351,7 @@ home-manager.backupFileExtension = "backup";
   environment.systemPackages =
     with pkgs;
     [
+      inputs.serein.packages.${pkgs.stdenv.hostPlatform.system}.default
       vscode-langservers-extracted
       krita
       glslang
@@ -381,7 +381,7 @@ home-manager.backupFileExtension = "backup";
       # osu-lazer-bin
       wl-clipboard
       onlyoffice-desktopeditors
-      #(ffmpeg-full.override { withUnfree = true; })
+      (ffmpeg-full.override { withUnfree = true; })
       prismlauncher
       telegram-desktop
       fastfetch
@@ -434,6 +434,7 @@ home-manager.backupFileExtension = "backup";
     noProxy = "127.0.0.1,localhost,internal.domain";
   };
   environment.variables = {
+    NIXOS_OZONE_WL = "1";
     http_proxy = "${localProxy}";
     https_proxy = "${localProxy}";
     #NIX_SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";

@@ -1,0 +1,52 @@
+{
+  "layer": "top",
+  "position": "bottom",
+  "height": 32,
+  "modules-left": ["sway/workspaces", "sway/window"],
+  "modules-center": ["clock"],
+  "modules-right": ["sway/language", "custom/idle-toggle", "custom/notification-history", "network", "bluetooth", "backlight", "pulseaudio", "pulseaudio#microphone", "power-profiles-daemon", "battery", "tray"],
+
+  "sway/workspaces": { "disable-scroll": true },
+  "sway/window": { "max-length": 50 },
+  "sway/language": { "format": "{short}", "tooltip": false },
+  "custom/notification-history": {
+    "exec": "sh -c 'if makoctl mode | grep -q do-not-disturb; then printf \"󰂛\\n\"; else printf \"󰂚\\n\"; fi'",
+    "signal": 8,
+    "tooltip": "Notification history",
+    "on-click": "sh -c 'makoctl history | wofi --dmenu --prompt \"Notification history\"'",
+    "on-click-right": "sh -c 'makoctl mode -t do-not-disturb; pkill -RTMIN+8 waybar'"
+  },
+  "custom/idle-toggle": {
+    "signal": 9,
+    "return-type": "json",
+    "exec": "sh -c 'if test -e /tmp/sway-idle-inhibit; then printf \"{\\\"text\\\":\\\"󰒳\\\",\\\"class\\\":\\\"inhibited\\\",\\\"tooltip\\\":\\\"Auto-suspend disabled\\\"}\\n\"; else printf \"{\\\"text\\\":\\\"󰒲\\\",\\\"class\\\":\\\"enabled\\\",\\\"tooltip\\\":\\\"Auto-suspend enabled\\\"}\\n\"; fi'",
+    "on-click": "sh -c 'if test -e /tmp/sway-idle-inhibit; then rm /tmp/sway-idle-inhibit; else touch /tmp/sway-idle-inhibit; fi; pkill -RTMIN+9 waybar'"
+  },
+  "clock": { "format": "{:%a %d %b  %H:%M}", "tooltip-format": "{:%A, %B %d, %Y}" },
+  "network": {
+    "format-wifi": "", "format-ethernet": "󰈀", "format-disconnected": "󰖪",
+    "tooltip-format": "{ifname}: {ipaddr}/{cidr}", "on-click": "nm-connection-editor"
+  },
+  "bluetooth": {
+    "format": "{icon}", "format-on": "", "format-off": "󰂲", "format-disabled": "󰂲",
+    "format-connected": "", "tooltip": false,
+    "on-click": "blueman-manager", "on-click-right": "bluetoothctl power off"
+  },
+  "backlight": { "format": "󰃞 {percent}%", "on-scroll-up": "brightnessctl set 5%+", "on-scroll-down": "brightnessctl set 5%-" },
+  "pulseaudio": {
+    "format": "{icon} {volume}%", "format-muted": "󰝟", "format-icons": { "default": ["", "", ""] },
+    "on-click": "pavucontrol", "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-scroll-up": "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+", "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+  },
+  "pulseaudio#microphone": {
+    "scroll-step": 5,
+    "format": "{format_source}",
+    "format-source": "󰍬",
+    "format-source-muted": "󰍭",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+    "on-click-right": "pavucontrol --tab=4"
+  },
+  "power-profiles-daemon": { "format": "󰓅 {profile}", "tooltip": true, "on-click": "powerprofilesctl set balanced", "on-click-right": "powerprofilesctl set power-saver", "on-click-middle": "powerprofilesctl set performance" },
+  "battery": { "format": "{icon} {capacity}%", "format-charging": "󰂄 {capacity}%", "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"] },
+  "tray": { "spacing": 8 }
+}

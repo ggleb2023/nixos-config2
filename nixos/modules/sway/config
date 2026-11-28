@@ -1,0 +1,109 @@
+# Sway user configuration. Edit this file and reload with Super+Shift+C.
+
+set $mod Mod4
+set $term alacritty
+
+default_border none
+default_floating_border none
+for_window [app_id=".*"] border none
+
+# Open Waybar's control panels as floating windows.
+for_window [app_id="pavucontrol"] floating enable, resize set 800 600, move position center
+for_window [class="Pavucontrol"] floating enable, resize set 800 600, move position center
+for_window [app_id="nm-connection-editor"] floating enable, resize set 900 650, move position center
+for_window [class="Nm-connection-editor"] floating enable, resize set 900 650, move position center
+for_window [app_id="blueman-manager"] floating enable, resize set 800 600, move position center
+for_window [class="Blueman-manager"] floating enable, resize set 800 600, move position center
+
+input type:keyboard {
+    xkb_layout "us,ru"
+    xkb_options "grp:win_space_toggle"
+}
+
+output eDP-1 scale 1
+
+input type:touchpad {
+    tap enabled
+    natural_scroll enabled
+    dwt enabled
+    click_method clickfinger
+    accel_profile adaptive
+    pointer_accel 0.1
+    scroll_factor 1.0
+}
+
+# Make the Wayland session environment available to D-Bus/systemd activated apps.
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+exec mako
+exec swaybg -i ~/bg.jpg -m fill
+exec swayidle -w \
+    timeout 300 'test -e /tmp/sway-idle-inhibit || systemctl suspend' \
+    before-sleep 'swaylock -f -c 1e1e2e'
+
+# Run the display-off idle timer only while swaylock is active.
+set $lock_screen exec sh -c 'swaylock -c 1e1e2e & lock_pid=$!; swayidle -w timeout 10 "swaymsg output * power off" resume "swaymsg output * power on" & idle_pid=$!; wait "$lock_pid"; kill "$idle_pid" 2>/dev/null || true'
+
+bindsym --to-code $mod+Return exec $term
+bindsym --to-code $mod+d exec wofi --show drun
+bindsym --to-code $mod+e exec nautilus
+bindsym --to-code $mod+Shift+c reload
+bindsym --to-code $mod+Shift+e exec swaymsg exit
+bindsym --to-code $mod+l $lock_screen
+bindsym --to-code $mod+Ctrl+n exec sh -c 'makoctl mode -t do-not-disturb; pkill -RTMIN+8 waybar'
+bindsym --to-code $mod+Ctrl+i exec sh -c 'if test -e /tmp/sway-idle-inhibit; then rm /tmp/sway-idle-inhibit; notify-send "Автосон включён"; else touch /tmp/sway-idle-inhibit; notify-send "Автосон отключён"; fi; pkill -RTMIN+9 waybar'
+bindsym --to-code $mod+Shift+s exec grim -g "$(slurp)" - | wl-copy
+bindsym --to-code $mod+Print exec grim - | wl-copy
+
+# Set a per-output scale after checking the output name with `swaymsg -t get_outputs`.
+# Example: output eDP-1 scale 1.25
+
+bindsym --to-code $mod+b focus left
+bindsym --to-code $mod+f focus right
+bindsym --to-code $mod+p focus up
+bindsym --to-code $mod+n focus down
+bindsym --to-code $mod+Shift+b move left
+bindsym --to-code $mod+Shift+f move right
+bindsym --to-code $mod+Shift+p move up
+bindsym --to-code $mod+Shift+n move down
+
+# Workspaces 1–9 and move the focused window there
+set $ws1 "1"
+set $ws2 "2"
+set $ws3 "3"
+set $ws4 "4"
+set $ws5 "5"
+set $ws6 "6"
+set $ws7 "7"
+set $ws8 "8"
+set $ws9 "9"
+bindsym --to-code $mod+1 workspace number $ws1
+bindsym --to-code $mod+2 workspace number $ws2
+bindsym --to-code $mod+3 workspace number $ws3
+bindsym --to-code $mod+4 workspace number $ws4
+bindsym --to-code $mod+5 workspace number $ws5
+bindsym --to-code $mod+6 workspace number $ws6
+bindsym --to-code $mod+7 workspace number $ws7
+bindsym --to-code $mod+8 workspace number $ws8
+bindsym --to-code $mod+9 workspace number $ws9
+bindsym --to-code $mod+Shift+1 move container to workspace number $ws1
+bindsym --to-code $mod+Shift+2 move container to workspace number $ws2
+bindsym --to-code $mod+Shift+3 move container to workspace number $ws3
+bindsym --to-code $mod+Shift+4 move container to workspace number $ws4
+bindsym --to-code $mod+Shift+5 move container to workspace number $ws5
+bindsym --to-code $mod+Shift+6 move container to workspace number $ws6
+bindsym --to-code $mod+Shift+7 move container to workspace number $ws7
+bindsym --to-code $mod+Shift+8 move container to workspace number $ws8
+bindsym --to-code $mod+Shift+9 move container to workspace number $ws9
+
+# Media and hardware keys
+bindsym --to-code XF86AudioRaiseVolume exec wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym --to-code XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym --to-code XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym --to-code XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bindsym --to-code XF86MonBrightnessUp exec brightnessctl set 5%+
+bindsym --to-code XF86MonBrightnessDown exec brightnessctl set 5%-
+
+bar {
+    id swaybar
+    swaybar_command waybar
+}
