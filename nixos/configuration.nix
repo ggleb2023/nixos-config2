@@ -11,7 +11,6 @@ home-manager.backupFileExtension = "backup";
     ./hardware-configuration.nix
     inputs.sops-nix.nixosModules.sops
     ./modules/vm.nix
-    ./modules/nvf.nix
     inputs.disko.nixosModules.disko
     ./disko.nix              
   ];
@@ -62,7 +61,6 @@ home-manager.backupFileExtension = "backup";
     trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-      "winapps.cachix.org-1:HI82jWrXZsQRar/PChgIx1unmuEsiQMQq+zt05CD36g="
     ];
 
       trusted-substituters = [ "http://localhost:8080" ];
@@ -87,11 +85,45 @@ home-manager.backupFileExtension = "backup";
     };
   };
 
-  musnix = {
-    enable = false;
-    rtcqs.enable = false;
-    kernel.realtime = false;
-  };
+services.thinkfan = {
+  enable = true;
+
+  sensors = [
+      {
+    type = "hwmon";
+    query = "/sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon5/temp1_input";
+  }
+  {
+    type = "hwmon";
+    query = "/sys/devices/pci0000:00/0000:00:08.1/0000:05:00.0/hwmon/hwmon1/temp1_input";
+  }
+  ];
+
+  fans = [
+    {
+      type = "tpacpi";
+      query = "/proc/acpi/ibm/fan";
+    }
+  ];
+  levels = [
+  [ "level auto" 0 45 ]
+
+  [ 1 40 50 ]
+  [ 2 45 55 ]
+  [ 3 50 60 ]
+  [ 4 55 65 ]
+  [ 5 60 70 ]
+  [ 6 65 75 ]
+  [ 7 70 80 ]
+
+  [ "level full-speed" 75 32767 ]
+];	
+
+};
+
+  boot.extraModprobeConfig = '' 
+    options thinkpad_acpi fan_control=1
+'';
 
   boot.initrd.kernelModules = [ "amdgpu" ];
   boot.loader = {
@@ -109,6 +141,9 @@ home-manager.backupFileExtension = "backup";
     enable = true;
     settings = {
       upstreams = [
+        {url = "https://mirror.yandex.ru/nixos/";
+         priority = 2;
+        public_key = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";}
         {url = "https://cache.nixos.org";
           priority = 90;
           public_key = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";}
@@ -136,9 +171,6 @@ home-manager.backupFileExtension = "backup";
          {url = "https://mirror.cqupt.edu.cn/nix-channels/store";
          priority = 70;
          public_key = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";}
-         {url = "https://winapps.cachix.org";
-         priority = 80;
-         public_key = "winapps.cachix.org-1:HI82jWrXZsQRar/PChgIx1unmuEsiQMQq+zt05CD36g=";}
       ];
     };
   };
@@ -207,6 +239,7 @@ home-manager.backupFileExtension = "backup";
   #
   
   services = {
+    power-profiles-daemon.enable = true;
     desktopManager.gnome.enable = true;
     displayManager = {
       gdm.enable = true;
@@ -347,23 +380,21 @@ home-manager.backupFileExtension = "backup";
   fonts.packages = with pkgs; [
     font-awesome
     nerd-fonts.iosevka
+    nerd-fonts.terminess-ttf
   ];
   environment.systemPackages =
     with pkgs;
     [
-      inputs.serein.packages.${pkgs.stdenv.hostPlatform.system}.default
       vscode-langservers-extracted
       krita
       glslang
       clang-tools
       typescript-language-server
       gnuplot
-      texlive.combined.scheme-medium
+      texliveInfraOnly
       nil
       distrobox
       blender
-      inputs.winapps.packages."${pkgs.system}".winapps
-      inputs.winapps.packages."${pkgs.system}".winapps-launcher
       gnome-solanum
       helium
       lact
@@ -381,7 +412,8 @@ home-manager.backupFileExtension = "backup";
       # osu-lazer-bin
       wl-clipboard
       onlyoffice-desktopeditors
-      (ffmpeg-full.override { withUnfree = true; })
+      lm_sensors
+      #(ffmpeg-full.override { withUnfree = true; })
       prismlauncher
       telegram-desktop
       fastfetch
@@ -394,8 +426,17 @@ home-manager.backupFileExtension = "backup";
       qbittorrent
       qdirstat
       gimp
-      floorp-bin
       gcc
+      vim
+      bubblewrap
+      rustup
+      gnumake
+      nodejs
+      ghc
+      cabal-install
+      jdk
+      rlwrap
+      sbcl
       mars-mips
       age
       inputs.agenix.packages."${system}".default

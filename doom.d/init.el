@@ -28,10 +28,10 @@
 
        :lang
        emacs-lisp
+       (common-lisp +tree-sitter)
        (rust +lsp +tree-sitter)
        (nix +lsp +tree-sitter)
        (cc +lsp +tree-sitter)
-       (org +dragndrop +gnuplot +roam +journal +pandoc)
        (javascript +lsp +tree-sitter)
        (web +lsp +tree-sitter)
        

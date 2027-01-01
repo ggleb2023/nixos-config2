@@ -23,6 +23,7 @@
   virtualisation = {
     libvirtd = {
       enable = true;
+      qemuVerbatimConfig = ''seccomp_sandbox = 0'';
       qemu = {
         package = pkgs.qemu_kvm;
         runAsRoot = true;

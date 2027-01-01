@@ -9,3 +9,8 @@
   :recipe (:host github
            :repo "Senka07/4chan-emacs-themes"))
 (package! reverse-im)
+(package! paredit)
+(package! cl-lib)
+(package! aggressive-indent)
+(package! telega)
+(package! auto-dark)

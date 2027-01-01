@@ -3,7 +3,7 @@
 ;;(when (require 'yotsuba-theme nil t)
 ;;  (load-theme 'yotsuba t))
 
-(setq doom-theme 'tomorrow-4chan-night)
+(setq doom-theme 'modus-vivendi-tinted)
 
 (setq display-time-default-load-average nil)
 (setq display-time-format "%H:%M")
@@ -29,14 +29,14 @@
 ;;font
 (setq doom-font
       (font-spec :family "Iosevka Nerd Font Mono"
-                 :size 22
+                 :size 18
                  :weight 'medium))
 
 (setq doom-variable-pitch-font
-      (font-spec :family "Iosevka Nerd Font Propo" :size 22))
+      (font-spec :family "Iosevka Nerd Font Propo" :size 18))
 
 (setq doom-big-font
-      (font-spec :family "Iosevka Nerd Font Mono" :size 24))
+      (font-spec :family "Iosevka Nerd Font Mono" :size 20))
 
 (setq nerd-icons-font-family "Iosevka Nerd Font Mono")
 

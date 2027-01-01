@@ -3,11 +3,6 @@
 
   inputs = {
 
-        serein = {
-            url = "github:ViceVerse-cz/Serein";
-            inputs.nixpkgs.follows = "nixpkgs";
-        };
-    
     nix-doom-emacs-unstraightened = {
       url = "github:marienz/nix-doom-emacs-unstraightened";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -19,27 +14,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    winapps = {
-      url = "github:winapps-org/winapps";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     helium = {
       url = "github:schembriaiden/helium-browser-nix-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    #zapret-discord-youtube
-    zapret-discord-youtube.url = "github:kartavkun/zapret-discord-youtube";
-
-    #musnix
-    musnix.url = "github:musnix/musnix";
-    musnix.inputs.nixpkgs.follows = "nixpkgs";
-
     # Nixpkgs
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.11";
-    # nixpkgs-stable.url = "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/nixpkgs-24.11/nixexprs.tar.xz";
     # nixpkgs.url = "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/nixpkgs-unstable/nixexprs.tar.xz";
 
     # Home manager
@@ -49,10 +30,6 @@
     # Disko
     disko.url = "github:nix-community/disko/latest";
     disko.inputs.nixpkgs.follows = "nixpkgs";
-
-    # Cachix
-    cachix.url = "github:cachix/cachix";
-    cachix.inputs.nixpkgs.follows = "nixpkgs";
 
     # sops-nix
     sops-nix.url = "github:Mic92/sops-nix";
@@ -76,17 +53,12 @@
     {
       self,
       nixpkgs,
-      nixpkgs-stable,
       home-manager,
-      cachix,
       sops-nix,
       agenix,
-      musnix,
       #niri,
       nvf,
-      zapret-discord-youtube,
       helium,
-      winapps,
       ncro,
       disko,
       ...
@@ -111,7 +83,6 @@
             ./nixos/configuration.nix
             sops-nix.nixosModules.sops
             agenix.nixosModules.default
-            inputs.musnix.nixosModules.musnix
             { nix.settings.trusted-users = [ "gleb" ]; }
             home-manager.nixosModules.home-manager
             #niri.nixosModules.niri
@@ -133,7 +104,10 @@
       # Available through 'home-manager --flake .#your-username@your-hostname'
       homeConfigurations = {
         "gleb@nixos" = home-manager.lib.homeManagerConfiguration {
-          pkgs = nixpkgs.legacyPackages.x86_64-linux; # Home-manager requires 'pkgs' instance
+          pkgs = import nixpkgs {
+            system = "x86_64-linux";
+            config.allowUnfree = true;
+          };
           extraSpecialArgs = { inherit inputs outputs; };
           # > Our main home-manager configuration file <
           modules = [

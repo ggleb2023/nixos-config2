@@ -50,7 +50,12 @@
   # programs.neovim.enable = true;
   home.packages = [
     pkgs.nerd-fonts.iosevka
+    pkgs.home-manager
   ];
+
+  home.file.".local/share/nix-doom/config-local.el".source =
+    config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/nixos-config2/doom.d/config-local.el";
 
   home.file.".icons/default".source = "${pkgs.vanilla-dmz}/share/icons/Vanilla-DMZ";
   home.file.".config/sway/config".source = config.lib.file.mkOutOfStoreSymlink
@@ -61,6 +66,10 @@
     "${config.home.homeDirectory}/nixos-config2/nixos/modules/sway/waybar/style.css";
   home.file.".config/mako/config".source = config.lib.file.mkOutOfStoreSymlink
     "${config.home.homeDirectory}/nixos-config2/nixos/modules/sway/mako/config";
+  home.file."Projects/rust/flake.nix".source = ../dev-shells/rust/flake.nix;
+  home.file."Projects/rust/.envrc".source = ../dev-shells/rust/.envrc;
+  home.file."Projects/java/flake.nix".source = ../dev-shells/java/flake.nix;
+  home.file."Projects/java/.envrc".source = ../dev-shells/java/.envrc;
 
   # GTK theming settings
   gtk = {
@@ -83,23 +92,38 @@
       #name = "Breeze-Dark";
     };
   };
-  home.file.".local/share/nix-doom/config-local.el".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/nixos-config2/doom.d/config-local.el";
-
   programs = {
 
-    codex = {
-      enable = true;
-    };
-    
     doom-emacs = {
       enable = true;
       doomLocalDir = config.home.homeDirectory + "/.local/share/nix-doom";
       emacs = pkgs.emacs-pgtk;
     };
 
+    codex = {
+      enable = true;
+    };
+    
+    vscode = {
+      enable = true;
+      package = pkgs.vscode;
+      profiles.default.extensions = with pkgs.vscode-extensions; [
+        rust-lang.rust-analyzer
+        ms-vscode.cpptools
+        ecmel.vscode-html-css
+        dbaeumer.vscode-eslint
+        haskell.haskell
+        jnoortheen.nix-ide
+        redhat.java
+      ];
+    };
+
     fish = {
       enable = true;
+      functions."update-all".body = ''
+        home-manager switch --flake /home/gleb/nixos-config2#gleb@nixos
+        and sudo nixos-rebuild switch --flake /home/gleb/nixos-config2#nixos
+      '';
       interactiveShellInit = ''
         set fish_greeting # Disable greeting
       '';
@@ -119,8 +143,6 @@
         }
       ];
     };
-
-    home-manager.enable = true;
 
     discord = {
       enable = true;
@@ -168,17 +190,6 @@
       '';
     };
 
-    vim = {
-      enable = true;
-      plugins = with pkgs.vimPlugins; [ vim-airline ];
-      settings = {
-        ignorecase = true;
-      };
-      extraConfig = ''
-              set mouse=a
-        set shiftwidth=4 smarttab
-      '';
-    };
   };
 
   # Nicely reload system units when changing configs
